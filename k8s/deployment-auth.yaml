@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth-deploy
+  labels: {app: auth}
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxSurge: 1, maxUnavailable: 0}
+  selector:
+    matchLabels: {app: auth}
+  template:
+    metadata:
+      labels: {app: auth}
+    spec:
+      containers:
+        - name: auth
+          image: auth-service:latest
+          imagePullPolicy: IfNotPresent
+          ports: [{containerPort: 8000}]
+          envFrom:
+            - configMapRef: {name: app-config}
+          env:
+            - {name: DATABASE_HOST, valueFrom: {configMapKeyRef: {name: app-config, key: AUTH_DATABASE_HOST}}}
+            - {name: POSTGRES_DB, valueFrom: {configMapKeyRef: {name: app-config, key: AUTH_POSTGRES_DB}}}
+            - {name: POSTGRES_USER, valueFrom: {configMapKeyRef: {name: app-config, key: AUTH_POSTGRES_USER}}}
+            - name: POSTGRES_PASSWORD
+              valueFrom: {secretKeyRef: {name: app-secrets, key: auth-db-password}}
+            - name: JWT_SECRET
+              valueFrom: {secretKeyRef: {name: app-secrets, key: jwt-secret}}
+            - name: DJANGO_SECRET_KEY
+              valueFrom: {secretKeyRef: {name: app-secrets, key: auth-django-secret}}
+          readinessProbe:
+            httpGet: {path: /health/, port: 8000}
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /live/, port: 8000}
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 250m, memory: 256Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: auth-service
+spec:
+  selector: {app: auth}
+  ports: [{port: 8000, targetPort: 8000}]

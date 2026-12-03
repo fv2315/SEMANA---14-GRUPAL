@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+data:
+  AUTH_POSTGRES_DB: authdb
+  AUTH_POSTGRES_USER: authuser
+  CATALOG_POSTGRES_DB: catalogdb
+  CATALOG_POSTGRES_USER: cataloguser
+  AUTH_SERVICE_URL: http://auth-service:8000
+  ALLOWED_HOSTS: "*"
+  AUTH_DATABASE_HOST: auth-db
+  CATALOG_DATABASE_HOST: catalog-db

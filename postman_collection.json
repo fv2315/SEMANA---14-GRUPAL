@@ -1,0 +1,41 @@
+{
+  "info": {"name": "Semana 14 - Auth + Catalog", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},
+  "variable": [
+    {"key": "authUrl", "value": "http://localhost:8000"},
+    {"key": "catalogUrl", "value": "http://localhost:8001"},
+    {"key": "token", "value": ""}
+  ],
+  "item": [
+    {
+      "name": "Login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {"key": "Content-Type", "value": "application/json"},
+          {"key": "X-Request-ID", "value": "{{$guid}}"}
+        ],
+        "url": "{{authUrl}}/api/auth/login/",
+        "body": {"mode": "raw", "raw": "{\n  \"username\": \"demo\",\n  \"password\": \"demo123\"\n}"}
+      }
+    },
+    {
+      "name": "Consultar catálogo",
+      "request": {
+        "method": "GET",
+        "header": [
+          {"key": "Authorization", "value": "Bearer {{token}}"},
+          {"key": "X-Request-ID", "value": "{{$guid}}"}
+        ],
+        "url": "{{catalogUrl}}/api/catalog/products/"
+      }
+    },
+    {
+      "name": "Health auth",
+      "request": {"method": "GET", "url": "{{authUrl}}/health/"}
+    },
+    {
+      "name": "Health catalog",
+      "request": {"method": "GET", "url": "{{catalogUrl}}/health/"}
+    }
+  ]
+}
